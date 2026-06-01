@@ -20,26 +20,26 @@ Hệ thống nên bỏ cấu hình user cứng trong bộ nhớ và thay bằng 
 
 ```mermaid
 graph TD
-    A[Người dùng gửi username/password] --> B[Login Form]
-    B --> C[Spring Security Filter]
-    C --> D[AuthenticationManager]
-    D --> E[DaoAuthenticationProvider]
+    A["Người dùng gửi username/password"] --> B["Login Form"]
+    B --> C["Spring Security Filter"]
+    C --> D["AuthenticationManager"]
+    D --> E["DaoAuthenticationProvider"]
 
-    E --> F[CustomUserDetailsService]
-    F --> G[UserRepository]
-    G --> H[(Database: users, roles)]
+    E --> F["CustomUserDetailsService"]
+    F --> G["UserRepository"]
+    G --> H["Database: users, roles"]
     H --> G
     G --> F
-    F --> I[UserDetails: username, password hash, authorities]
+    F --> I["UserDetails: username, password hash, authorities"]
 
     I --> E
-    E --> J[BCryptPasswordEncoder.matches()]
-    J --> K{Mật khẩu hợp lệ?}
+    E --> J["BCryptPasswordEncoder.matches()"]
+    J --> K{"Mật khẩu hợp lệ?"}
 
-    K -- Không --> L[Đăng nhập thất bại]
-    K -- Có --> M[Tạo Authentication]
-    M --> N[Lưu vào SecurityContext]
-    N --> O[Cho phép truy cập theo role]
+    K -->|Không| L["Đăng nhập thất bại"]
+    K -->|Có| M["Tạo Authentication"]
+    M --> N["Lưu vào SecurityContext"]
+    N --> O["Cho phép truy cập theo role"]
 ```
 
 Luồng hoạt động cơ bản là: người dùng gửi thông tin đăng nhập, Spring Security nhận request và chuyển cho `AuthenticationManager`. Sau đó `DaoAuthenticationProvider` gọi `CustomUserDetailsService` để lấy user từ database. Nếu user tồn tại, hệ thống lấy mật khẩu hash và danh sách role của user, rồi dùng `BCryptPasswordEncoder` để kiểm tra mật khẩu. Nếu đúng, Spring Security tạo đối tượng xác thực và lưu vào `SecurityContext`. Từ đó hệ thống có thể phân quyền truy cập theo vai trò như `USER`, `LIBRARIAN` hoặc `ADMIN`.
